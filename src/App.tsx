@@ -1,25 +1,140 @@
-import React from 'react';
-import logo from './logo.svg';
+import React, { useState, useEffect } from 'react';
 import './App.css';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import Report from './pages/Report';
+import NoMatch from './pages/NoMatch';
+import AppLayout from './components/layout/AppLayout';
+import { theme } from './theme/theme';
+import { ThemeProvider, CssBaseline } from '@mui/material';
+import { Transaction } from './types';
+import { getDocs, collection, addDoc, deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { db } from './firebase';
+import { formatMonth } from './utils/formatting';
+import { Schema } from './validations/schema';
 
 function App() {
+
+  // Firestoreエラーの型チェック
+  function isFireStoreError(err: unknown):err is {code: string, message: string} {
+    return typeof err === 'object' && err !== null && 'code' in err
+  }
+
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, 'Transactions'))
+      // console.log(querySnapshot)
+
+      const transactionsData =querySnapshot.docs.map((doc) => {
+        // doc.data() is never undefined for query doc snapshots
+        // console.log(doc.id, " => ", doc.data());
+        return {
+          ...doc.data(),
+          id: doc.id
+        } as Transaction;
+      });
+      console.log(transactionsData);
+      setTransactions(transactionsData);
+    } catch (err) {
+      // error処理
+      if(isFireStoreError(err)) {
+        console.error('Firestoreエラーは:',err)
+      } else {
+        console.error('一般的なエラーは:',err)
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }
+  fetchTransactions();
+
+  }, [])
+
+  // 月ごとの取引履歴を取得
+ const monthlyTransactions =transactions.filter((transaction) => {
+  return transaction.date.startsWith(formatMonth(currentMonth))
+ })
+
+ // 取引履歴を保存
+ const handleSaveTransaction = async (transaction: Schema) => {
+  try {
+    // firestoreにデータ保存
+    const docRef = await addDoc(collection(db, "Transactions"), transaction);
+    console.log("Document written with ID: ", docRef.id);
+
+    const newTransaction = {
+      ...transaction,
+      id: docRef.id
+    } as Transaction;
+    setTransactions(prevTransactions => [...prevTransactions, newTransaction]);
+  } catch (err) {
+    // error処理
+    if(isFireStoreError(err)) {
+      console.error('Firestoreエラーは:',err)
+    } else {
+      console.error('一般的なエラーは:',err)
+    }
+  }
+  }
+
+ const handleDeleteTransaction = async (transactionIds: string | readonly string[]) => {
+  try {
+    const idsToDelete =Array.isArray(transactionIds) ? transactionIds : [transactionIds];
+    for(const id of idsToDelete) {
+      // firestoreのデータを削除
+      await deleteDoc(doc(db, 'Transactions', id));
+    }
+    // stateのデータを更新
+    // const filteredTransactions = transactions.filter(transaction => !transactionIds.includes(transaction.id));
+    // setTransactions(filteredTransactions);
+    const filteredTransactions = transactions.filter(transaction => !idsToDelete.includes(transaction.id));
+    setTransactions(filteredTransactions);
+  } catch (err) {
+    // error処理
+    if(isFireStoreError(err)) {
+      console.error('Firestoreエラーは:',err)
+    } else {
+      console.error('一般的なエラーは:',err)
+    }
+  }
+ }
+
+ const handleUpdateTransaction =  async (transaction: Schema, transactionId: string) => {
+  try {
+    // firestoreのデータを更新
+    const docRef = doc(db, 'Transactions', transactionId);
+    await updateDoc(docRef, transaction);
+    // stateのデータを更新
+    const updatedTransactions = transactions.map((t) => t.id === transactionId ? {...t, ...transaction} : t) as Transaction[];
+    setTransactions(updatedTransactions);
+  } catch (err) {
+    // error処理
+    if(isFireStoreError(err)) {
+      console.error('Firestoreエラーは:',err)
+    } else {
+      console.error('一般的なエラーは:',err)
+    }
+  }
+ }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+    <Router>
+      <Routes>
+        <Route path="/" element={<AppLayout />}>
+          <Route index element={<Home monthlyTransactions={monthlyTransactions} setCurrentMonth={setCurrentMonth} onSaveTransaction={handleSaveTransaction} onDeleteTransaction={handleDeleteTransaction} onUpdateTransaction={handleUpdateTransaction}/>} />
+          <Route path="/report" element={<Report currentMonth={currentMonth} setCurrentMonth={setCurrentMonth} monthlyTransactions={monthlyTransactions} isLoading={isLoading} onDeleteTransaction={handleDeleteTransaction}/> } />
+          <Route path="*" element={<NoMatch />} />
+        </Route>
+        </Routes>
+      </Router>
+    </ThemeProvider>
   );
 }
 
