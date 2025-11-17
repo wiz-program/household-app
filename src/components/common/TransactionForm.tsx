@@ -284,6 +284,7 @@ const TransactionForm = ({onCloseForm, isEntryDrawerOpen, currentDay, onSaveTran
             value={field.value === 0 ? '' : field.value} 
             label="金額" 
             type="number" 
+            error={!!errors.amount}
             onChange={(e) => {
               const newValue = parseInt(e.target.value, 10) || 0
               field.onChange(newValue)
@@ -301,6 +302,7 @@ const TransactionForm = ({onCloseForm, isEntryDrawerOpen, currentDay, onSaveTran
             {...field} 
             label="内容" 
             type="text" 
+            error={!!errors.content}
             helperText={errors.content?.message}
             />
           )}
@@ -324,7 +326,13 @@ const TransactionForm = ({onCloseForm, isEntryDrawerOpen, currentDay, onSaveTran
     <>
     {isMobile ? (
       // mobile
-      <Dialog open={isDialogOpen} onClose={onCloseForm} fullWidth maxWidth={'sm'}>
+      <Dialog 
+        open={isDialogOpen} 
+        onClose={onCloseForm} 
+        fullWidth 
+        maxWidth={'sm'}
+        keepMounted={false}
+      >
         <DialogContent>
           {formContent}
         </DialogContent>
