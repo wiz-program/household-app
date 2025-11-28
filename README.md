@@ -1,46 +1,144 @@
-# Getting Started with Create React App
+# 家計簿アプリ (Household App)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+このアプリは、「ポテ ナス」さんのUdemy講座を参考に作成した家計簿管理アプリケーションです。
 
-## Available Scripts
+## 概要
 
-In the project directory, you can run:
+収入と支出を管理し、家計の状況を可視化するWebアプリケーションです。Firebaseを使用してデータを保存し、カレンダー表示やグラフによる分析機能を提供します。
 
-### `npm start`
+## 主な機能
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- **取引の登録・編集・削除**
+  - 収入・支出の入力
+  - カテゴリ別の分類（食費、交通費、給与など）
+  - 日付、金額、内容の記録
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- **カレンダー表示**
+  - 月別の取引をカレンダー上で確認
+  - 日付をクリックしてその日の取引を表示
 
-### `npm test`
+- **月次サマリー**
+  - 月ごとの収入・支出・残高を表示
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **レポート機能**
+  - カテゴリ別の円グラフ表示
+  - 日別の収支を棒グラフで表示
+  - 取引一覧テーブル
 
-### `npm run build`
+- **レスポンシブデザイン**
+  - PC・モバイル両対応
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 技術スタック
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **フロントエンド**
+  - React 19.1.1
+  - TypeScript
+  - Material-UI (MUI) 7.3.2
+  - React Hook Form 7.65.0
+  - Zod 4.1.12 (バリデーション)
+  - Chart.js 4.5.1 / react-chartjs-2 5.3.0 (グラフ表示)
+  - FullCalendar 6.1.19 (カレンダー表示)
+  - date-fns 4.1.0 (日付処理)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- **バックエンド**
+  - Firebase 12.3.0 (Firestore)
 
-### `npm run eject`
+## セットアップ
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### 必要な環境
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- Node.js (v16以上推奨)
+- npm または yarn
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+### インストール
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+```bash
+# リポジトリをクローン
+git clone https://github.com/wiz-program/household-app.git
 
-## Learn More
+# プロジェクトディレクトリに移動
+cd household-app
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+# 依存パッケージをインストール
+npm install
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Firebase設定
+
+1. Firebaseプロジェクトを作成
+2. Firestore Databaseを有効化
+3. `src/firebase.ts` にFirebase設定を追加
+
+```typescript
+// src/firebase.ts の例
+import { initializeApp } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+
+const firebaseConfig = {
+  // あなたのFirebase設定
+};
+
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app);
+```
+
+## 使用方法
+
+### 開発サーバーの起動
+
+```bash
+npm start
+```
+
+ブラウザで [http://localhost:3000](http://localhost:3000) を開きます。
+
+### ビルド
+
+```bash
+npm run build
+```
+
+本番環境用のビルドが `build` フォルダに生成されます。
+
+### デプロイ
+
+GitHub Pagesにデプロイする場合：
+
+```bash
+npm run deploy
+```
+
+## 利用可能なスクリプト
+
+- `npm start` - 開発サーバーを起動
+- `npm run build` - 本番用ビルドを作成
+- `npm test` - テストを実行
+- `npm run deploy` - GitHub Pagesにデプロイ
+
+## プロジェクト構造
+
+```
+src/
+├── components/          # コンポーネント
+│   ├── common/         # 共通コンポーネント
+│   │   ├── Calender.tsx
+│   │   ├── TransactionForm.tsx
+│   │   └── ...
+│   ├── layout/         # レイアウトコンポーネント
+│   └── ...
+├── pages/              # ページコンポーネント
+│   ├── Home.tsx
+│   └── Report.tsx
+├── types/              # TypeScript型定義
+├── utils/              # ユーティリティ関数
+├── validations/        # バリデーションスキーマ
+└── firebase.ts         # Firebase設定
+```
+
+## ライセンス
+
+このプロジェクトは個人利用・学習目的で作成されています。
+
+## 参考資料
+
+- 「ポテ ナス」さんのUdemy講座を参考に作成しました
